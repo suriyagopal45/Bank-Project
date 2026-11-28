@@ -6,19 +6,17 @@ import com.banking.account_service.entity.Account;
 import com.banking.account_service.enums.AccountStatus;
 import com.banking.account_service.enums.AccountType;
 import com.banking.account_service.exceptions.AccountExistException;
+import com.banking.account_service.exceptions.AccountNotActiveException;
 import com.banking.account_service.exceptions.AccountNotFoundException;
 import com.banking.account_service.mapper.AccountMapper;
 import com.banking.account_service.repository.AccountRepository;
 import com.banking.account_service.service.AccountService;
-import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.security.SecureRandom;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -29,6 +27,11 @@ public class AccountServiceImpl implements AccountService {
 
     private static final SecureRandom random = new SecureRandom();
 
+    /**
+     * Get Balance by Account Number
+     * @param accountNumber
+     * @return
+     */
     @Override
     public BigDecimal getBalance(String accountNumber) {
         log.info("AccountService getBalance");
@@ -38,6 +41,11 @@ public class AccountServiceImpl implements AccountService {
         return account.getBalance();
     }
 
+    /**
+     * Get Account by account Number
+     * @param accountNumber
+     * @return
+     */
     @Override
     public AccountResponse getAccountByAccountNumber(String accountNumber) {
 
@@ -49,6 +57,11 @@ public class AccountServiceImpl implements AccountService {
 
     }
 
+    /**
+     * Create Account
+     * @param request
+     * @return
+     */
     @Override
     public AccountResponse createAccount(CreateAccountRequest request) {
 
@@ -72,11 +85,85 @@ public class AccountServiceImpl implements AccountService {
 
         return AccountMapper.mapToAccountResponse(savedAccount);
 
+    }
+    /**
+     *
+     * Block Account called by Block detection Service via kafka
+     * @param accountNumber
+     */
+    @Override
+    public void blockAccount(String accountNumber) {
 
+        log.info("Blocking Account Because of  Fraud Detection {} ",accountNumber);
 
+        Account account = accountRepository.findByAccountNumber(accountNumber)
+                .orElseThrow(()->new AccountNotFoundException("Account not found"));
+
+        account.setAccountStatus(AccountStatus.BLOCKED);
+        accountRepository.save(account);
+
+        log.info("Account is blocked successfully for "+accountNumber);
+
+        return ;
+    }
+
+    /**
+     * Deduct balance from sender account
+     * this method called by transaction service
+     * @param accountNumber
+     * @param amount
+     */
+    @Override
+    public void deductBalance(String accountNumber, BigDecimal amount) {
+        log.info("Deducting balance for Account {} amount of {}",accountNumber,amount);
+        Account account = accountRepository.findByAccountNumber(accountNumber)
+                .orElseThrow(()->new AccountNotFoundException("Account not found"));
+
+        if(account.getAccountStatus()!=AccountStatus.ACTIVE)
+        {
+            throw new AccountNotActiveException("Account is not active "+accountNumber);
+
+        }
+
+        if(account.getBalance().compareTo(amount)<0)
+        {
+            throw new RuntimeException("Insufficient funds");
+        }
+
+        account.setBalance(account.getBalance().subtract(amount));
+        accountRepository.save(account);
+        log.info("Money  is deducted successfully for "+accountNumber);
+        log.info("Cuurent balance is {}",account.getBalance());
+        return ;
+
+    }
+
+    /**
+     * Credit Balance
+     * Called By kafka add amount
+     * @param accountNumber
+     * @param amount
+     */
+
+    @Override
+    public void creditBalance(String accountNumber, BigDecimal amount) {
+
+        log.info("Crediting  balance for Account {} amount of {}",accountNumber,amount);
+        Account account = accountRepository.findByAccountNumber(accountNumber)
+                .orElseThrow(()->new AccountNotFoundException("Account not found"));
+
+        if(account.getAccountStatus()!=AccountStatus.ACTIVE)
+        {
+            throw new AccountNotActiveException("Account is not active "+accountNumber);
+
+        }
+        account.setBalance(account.getBalance().add(amount));
+        accountRepository.save(account);
+        log.info("Money  is credited successfully for "+accountNumber);
 
 
     }
+
 
     //based on account type it assigns the limit
     private BigDecimal generateDailyTransactionLimit(AccountType accountType) {
@@ -104,21 +191,6 @@ public class AccountServiceImpl implements AccountService {
             accountNumber = String.format("%012d", number);
         }while (accountRepository.existsByAccountNumber(accountNumber));
 
-      return accountNumber;
-    }
-
-    @Override
-    public void blockAccount(String accountNumber) {
-        return ;
-    }
-
-    @Override
-    public void deductBalance(String accountNumber, BigDecimal amount) {
-
-    }
-
-    @Override
-    public void creditBalance(String accountNumber, BigDecimal amount) {
-
+        return accountNumber;
     }
 }
