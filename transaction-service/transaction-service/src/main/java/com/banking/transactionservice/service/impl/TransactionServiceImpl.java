@@ -12,6 +12,7 @@ import com.banking.transactionservice.repository.TransactionRepo;
 import com.banking.transactionservice.service.TransactionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
@@ -38,22 +39,23 @@ public class TransactionServiceImpl implements TransactionService {
 
     private final KafkaTemplate<String, Object > kafkaTemplate;
 
+    private final RedisTemplate<String,String> redisTemplate;
+
 
     /**
      * Initiate a transaction
      *      * deducts via feign client account service
      *      * transaction as processing
      *      * send event to kafka
-     * @param transactionRequest
+     * @param transactionRequest from accountService
      * @return the response
      */
     @Override
     public TransactionResponse transfer(TransactionRequest transactionRequest) {
 
-        /**
-         * Just make api call to acount service to deduct the balance
-         * and send the kafka template transaction initiated topics
-         */
+//        Just make api call to acount service to deduct the balance
+//                and send the kafka template transaction initiated topics
+
         log.info("transfer request received {} to {} amount {}",
                 transactionRequest.getSenderAccountNumber(),
                 transactionRequest.getReceiverAccountNumber(),
@@ -108,6 +110,79 @@ public class TransactionServiceImpl implements TransactionService {
 
     @Override
     public TransactionResponse verifyOTP(String transactionId, String otp) {
-        return null;
+        log.info("OTP Verification for the transaction {} ", transactionId);
+
+        Transaction transaction = transactionRepo.findById(transactionId).orElseThrow(
+                ()->new RuntimeException("No Transaction is Found"));
+
+        String otpKey = "verification:otp"+transactionId;
+
+        String storedOTP = redisTemplate.opsForValue().get(otpKey);
+
+         if(storedOTP==null)
+         {
+             log.warn("OTP is expired for transaction {}",transactionId);
+             compensateTransaction(transaction,"OTP Expired transaction cancelled and amount refunded ");
+
+             return TransactionMapper.mapToTransactionResponse(transaction);
+
+         }
+
+         if(!storedOTP.equals(otp))
+         {
+             log.warn("Wrong OTP entered for transaction {}",transactionId);
+             compensateTransaction(transaction,"Wrong OTP entered for transaction cancelled and amount refunded ");
+             return TransactionMapper.mapToTransactionResponse(transaction);
+         }
+
+
+
+         log.info("OTP verified successfully for transaction {}",transactionId);
+         redisTemplate.delete(otpKey);
+
+         initiateTransaction(transaction);
+
+         return TransactionMapper.mapToTransactionResponse(transaction);
+    }
+
+    private void initiateTransaction(Transaction transaction) {
+
+        log.info("initiate transaction {}",transaction.getId());
+
+        accountServiceClient.creditAmount(transaction.getReceiverAccountNumber(),transaction.getAmount());
+
+        transaction.setTransactionStatus(TransactionStatus.COMPLETED);
+        transaction.setFailureReason(null);
+        transactionRepo.save(transaction);
+
+        // publish an event to users notification service
+    }
+
+    private void compensateTransaction(Transaction transaction,String message) {
+        log.info("SAGA compensate refunding accountNumber {} " +
+                "reason {}",transaction.getSenderAccountNumber(),message);
+
+        /**
+         * Use feign client to creditBalance to sender
+         */
+
+        accountServiceClient.creditAmount(transaction.getSenderAccountNumber(),transaction.getAmount());
+
+        transaction.setTransactionStatus(TransactionStatus.FLAGGED);
+        transaction.setFailureReason("Wrong OTP entered for transaction ");
+        transactionRepo.save(transaction);
+
+        //publish refund event
+
+
+
+
+
+
+
+
+
+
+
     }
 }

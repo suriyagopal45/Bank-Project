@@ -17,6 +17,11 @@ public interface AccountServiceClient {
 
 
 
+    @PutMapping("/api/v1/accounts/credit/{accountNumber}")
+    String creditAmount(
+            @PathVariable String accountNumber,
+            @RequestParam BigDecimal amount
+    );
 
 
 }
