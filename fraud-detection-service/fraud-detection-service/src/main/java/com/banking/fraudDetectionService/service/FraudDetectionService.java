@@ -68,7 +68,7 @@ public class FraudDetectionService {
             );
 
             /**
-             * publish event to transaction service to verify the otp because isFraud
+             * publish event to consume by transaction service to verify the otp because isFraud
              * again transaction event consume this event for verification of OTP
              * VERIFICATION_REQUIRED_TOPICS
              *
@@ -88,6 +88,7 @@ public class FraudDetectionService {
 
             kafkaTemplate.send(FRAUD_CHECK_CLEAN_RESULT_TOPIC,transactionId,transactionCleanEvent);
 
+            //consume this event in transaction to initiate a transaction
             log.info("Transaction clean event published ");
 
         }

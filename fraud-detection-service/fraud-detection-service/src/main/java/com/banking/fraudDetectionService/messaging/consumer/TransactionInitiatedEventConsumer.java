@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-public class FraudDetectionEventConsumer {
+public class TransactionInitiatedEventConsumer {
 
 
     private final FraudDetectionService fraudDetectionService;

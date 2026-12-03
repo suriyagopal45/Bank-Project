@@ -26,7 +26,7 @@ public class FraudDetectionEventConsumer {
 
             accountService.blockAccount(event.accountNumber());
 
-            log.info("Successfully Blocked the account from Events");
+            log.info("Successfully Blocked the account");
 
         }
         catch (Exception e)

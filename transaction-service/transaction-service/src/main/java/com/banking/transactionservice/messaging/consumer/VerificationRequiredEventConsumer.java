@@ -17,6 +17,11 @@ import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * From Fraud Detection Service consume the event
+ * Generate OTP and save to Redis
+ */
+
 @Service
 @RequiredArgsConstructor
 @Slf4j

@@ -3,6 +3,54 @@ spring:
     name: fraud-detection-service
 
 
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+
+  kafka:
+    bootstrap-servers:
+      - localhost:9092
+    consumer:
+      group-id: account-service-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring:
+          json:
+            trusted:
+              packages: com.banking.account_service.messaging.events
+
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonDeserializer
+
+
 fraud:
   max-transactions-per-minute:5
   max-balance-percentage:0.90
+
+
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+  endpoint:
+    health:
+      show-details: always
+
+
+server:
+  port: 8084
+
+
+#Account Service URL for Feign Client
+account:
+  service:
+    url:http://localhost:8081
