@@ -1,18 +1,26 @@
 package com.banking.notificationService.messaging.consumer;
 
 import com.banking.notificationService.messaging.events.TransactionOTPEvent;
+import com.banking.notificationService.service.NotificationService;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.messaging.handler.annotation.Header;
+import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class OTPEventConsumer {
 
+    private final NotificationService notificationService;
+
     @KafkaListener(topics = "transaction.otp.generated",groupId = "notification-service")
-    public void consumeTransactionOTPEvent(TransactionOTPEvent transactionOTPEvent) {
+    public void consumeTransactionOTPEvent(
+            @Header String key,@Payload TransactionOTPEvent transactionOTPEvent) {
 
         try {
             String accountNumber = transactionOTPEvent.accountNumber();
@@ -26,7 +34,7 @@ public class OTPEventConsumer {
                     "{} accountNumber {}",transactionId,amount,accountNumber);
 
             // to send the alert to the user notification regarding otp
-            sendAlert(accountNumber,
+            notificationService.sendAlert(accountNumber,
                     "TRANSACTION VERIFICATION REQUIRED",
                     String.format(
                             "Suspicious Activity Detected on your account %n"+
@@ -39,18 +47,13 @@ public class OTPEventConsumer {
 
         }
         catch (Exception e) {
-            log.error("Error Sending OTP Notification {}",e.getMessage());
+            log.error("Error Sending OTP Notification consuming OTP Event Consumer {}",e.getMessage());
 
         }
 
 
     }
 
-    private void sendAlert(String accountNumber,String subject, String message) {
 
-        //send alerts to user to receive the notification
-
-
-    }
 
 }

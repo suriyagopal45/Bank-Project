@@ -7,8 +7,8 @@ import com.banking.transactionservice.entity.Transaction;
 import com.banking.transactionservice.enums.TransactionStatus;
 import com.banking.transactionservice.enums.TransactionType;
 import com.banking.transactionservice.mapper.TransactionMapper;
-import com.banking.transactionservice.messaging.events.FraudDetectionEvent;
-import com.banking.transactionservice.messaging.events.RefundEventOrFraudDetectedEvent;
+import com.banking.transactionservice.messaging.events.FraudDetectedEvent;
+import com.banking.transactionservice.messaging.events.RefundEvent;
 import com.banking.transactionservice.messaging.events.TransactionCompletedEvent;
 import com.banking.transactionservice.messaging.events.TransactionInitiatedEvent;
 import com.banking.transactionservice.repository.TransactionRepo;
@@ -182,7 +182,7 @@ public class TransactionServiceImpl implements TransactionService {
     private void blockAndCompensateTransaction(Transaction transaction,String reason) {
         //publish an event fraud-detected
 
-        FraudDetectionEvent fraudDetectedEvent = new FraudDetectionEvent
+        FraudDetectedEvent fraudDetectedEvent = new FraudDetectedEvent
                 (transaction.getSenderAccountNumber());
 
         log.info("Block and Refunded Amount Event ");
@@ -249,7 +249,7 @@ public class TransactionServiceImpl implements TransactionService {
 
         //publish event so that user receive notification
         //create an event
-        RefundEventOrFraudDetectedEvent refundEvent = RefundEventOrFraudDetectedEvent.builder()
+        RefundEvent refundEvent = RefundEvent.builder()
                         .transactionId(transaction.getId())
                                 .amount(transaction.getAmount())
                                         .senderAccountNumber(transaction.getSenderAccountNumber())

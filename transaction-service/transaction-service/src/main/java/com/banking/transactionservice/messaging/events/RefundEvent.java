@@ -5,7 +5,7 @@ import lombok.Builder;
 import java.math.BigDecimal;
 
 @Builder
-public record RefundEventOrFraudDetectedEvent(String transactionId,
+public record RefundEvent(String transactionId,
                           String senderAccountNumber,
                           BigDecimal amount,
                           String reason) {
