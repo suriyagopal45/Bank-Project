@@ -50,6 +50,6 @@ server:
 #Razorpay Configuration
 
 razorpay:
-  key-id:
-  key-secret-id:
-  webhook-secret:
+  key-id: rzp_test_1DP5mmOlF5G5ag
+  key-secret-id: thisisasecretkey12345678
+  webhook-secret: whsec_mock_secret_123456
