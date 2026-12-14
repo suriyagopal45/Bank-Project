@@ -6,7 +6,7 @@ spring:
     bootstrap-servers:
       - localhost:9092
     consumer:
-      group-id: account-service-group
+      group-id: notification-service
       auto-offset-reset: earliest
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
@@ -14,7 +14,9 @@ spring:
         spring:
           json:
             trusted:
-              packages: com.banking.account_service.messaging.events
+              packages: com.banking.notificationService.messaging.events
+
+
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringDeserializer
       value-serializer: org.springframework.kafka.support.serializer.JsonDeserializer

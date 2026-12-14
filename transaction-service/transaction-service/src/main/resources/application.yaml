@@ -8,9 +8,9 @@ spring:
       port: 6379
 
   datasource:
-    url: jdbc:mysql://localhost:3306/transaction_db?createDatabaseIfNotExists = true
+    url: jdbc:mysql://localhost:3306/transaction_db?createDatabaseIfNotExist=true
     username: root
-    password: 1234
+    password: root
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
@@ -48,7 +48,7 @@ server:
 
 account:
   service:
-    url:http://localhost:8081
+    url: http://localhost:8081
 
 
 management:

@@ -9,7 +9,7 @@
         <outputRelativeToContentRoot value="true" />
         <module name="api-gateway" />
       </profile>
-      <profile name="Annotation profile for payment-service" enabled="true">
+      <profile name="Annotation profile for mock-payment-service" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
@@ -20,6 +20,7 @@
         <module name="payment-service" />
         <module name="account-service" />
         <module name="notification-service" />
+        <module name="mock-payment-service" />
         <module name="fraud-detection-service" />
       </profile>
     </annotationProcessing>
@@ -29,6 +30,7 @@
       <module name="account-service" options="-parameters" />
       <module name="api-gateway" options="-parameters" />
       <module name="fraud-detection-service" options="-parameters" />
+      <module name="mock-payment-service" options="-parameters" />
       <module name="notification-service" options="-parameters" />
       <module name="payment-service" options="-parameters" />
       <module name="transaction-service" options="-parameters" />

@@ -15,7 +15,8 @@ import com.banking.transactionservice.repository.TransactionRepo;
 import com.banking.transactionservice.service.TransactionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.RedisTemplate;
+//import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
@@ -44,8 +45,9 @@ public class TransactionServiceImpl implements TransactionService {
 
     private final KafkaTemplate<String, Object > kafkaTemplate;
 
-    private final RedisTemplate<String,String> redisTemplate;
+//    private final RedisTemplate<String,String> redisTemplate;
 
+    private final StringRedisTemplate stringRedisTemplate;
 
     /**
      * Initiate a transaction
@@ -123,8 +125,9 @@ public class TransactionServiceImpl implements TransactionService {
 
         String otpKey = "verification:otp"+transactionId;
 
-        String storedOTP = redisTemplate.opsForValue().get(otpKey);
+//        String storedOTP = redisTemplate.opsForValue().get(otpKey);
 
+        String storedOTP = stringRedisTemplate.opsForValue().get(otpKey);
          if(storedOTP==null)
          {
              log.warn("OTP is expired for transaction {}",transactionId);
@@ -144,7 +147,7 @@ public class TransactionServiceImpl implements TransactionService {
 
 
          log.info("OTP verified successfully for transaction {}",transactionId);
-         redisTemplate.delete(otpKey);
+        stringRedisTemplate.delete(otpKey);
 
          completeTransaction(transaction);
 

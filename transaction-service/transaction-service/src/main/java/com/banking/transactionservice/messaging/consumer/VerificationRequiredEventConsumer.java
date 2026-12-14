@@ -7,7 +7,8 @@ import com.banking.transactionservice.messaging.events.VerificationRequiredEvent
 import com.banking.transactionservice.repository.TransactionRepo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.RedisTemplate;
+//import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
@@ -29,8 +30,9 @@ public class VerificationRequiredEventConsumer {
 
     private final TransactionRepo transactionRepo;
     private final SecureRandom random = new SecureRandom();
-    private final RedisTemplate<String,String> redisTemplate;
+//    private final RedisTemplate<String,String> redisTemplate;
     private static final long otpExpiry = 5;
+    private final StringRedisTemplate stringRedisTemplate;
     private final KafkaTemplate<String,Object> kafkaTemplate;
     private final String TRANSACTION_OTP_GENERATED_TOPIC = "transaction.otp.generated";
 
@@ -64,7 +66,7 @@ public class VerificationRequiredEventConsumer {
             //store otp in redis expires in 5 minutes
 
             String otpKey = "verification:otp"+transactionId;
-            redisTemplate.opsForValue().set(otpKey, otp, Duration.ofMinutes(otpExpiry));
+            stringRedisTemplate.opsForValue().set(otpKey, otp, Duration.ofMinutes(otpExpiry));
 
             //after generating otp change the status to pendingVerification
 

@@ -5,7 +5,9 @@ import com.banking.transactionservice.dto.response.TransactionResponse;
 import com.banking.transactionservice.entity.Transaction;
 import com.banking.transactionservice.messaging.events.TransactionInitiatedEvent;
 import com.banking.transactionservice.service.TransactionService;
+import org.springframework.stereotype.Component;
 
+@Component
 public class TransactionMapper {
 
     public static Transaction mapToTransaction(TransactionRequest request)

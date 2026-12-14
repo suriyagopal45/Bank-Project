@@ -17,11 +17,14 @@ import java.math.BigDecimal;
 @RestController
 @RequestMapping("/api/v1/accounts")
 @Slf4j
-@RequiredArgsConstructor
 @RestControllerAdvice
 public class AccountController {
 
     private final AccountService accountService;
+
+    public AccountController(AccountService accountService) {
+        this.accountService = accountService;
+    }
 
 
     @PostMapping
@@ -52,7 +55,7 @@ public class AccountController {
 PatchMapping For a Block Account operation,
 I recommend using PATCH because you are changing only one property of an existing account.
  */
-    @PatchMapping("/block/{accountNumber")
+    @PatchMapping("/block/{accountNumber}")
     public ResponseEntity<String> blockAccount
             (@PathVariable(name = "accountNumber") String accountNumber) {
 

@@ -10,6 +10,7 @@
         <option value="$PROJECT_DIR$/transaction-service/transaction-service/pom.xml" />
         <option value="$PROJECT_DIR$/notification-service/notification-service/pom.xml" />
         <option value="$PROJECT_DIR$/fraud-detection-service/fraud-detection-service/pom.xml" />
+        <option value="$PROJECT_DIR$/mock-payment-service/mock-payment-service/pom.xml" />
       </list>
     </option>
   </component>

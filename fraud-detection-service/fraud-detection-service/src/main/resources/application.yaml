@@ -21,7 +21,7 @@ spring:
         spring:
           json:
             trusted:
-              packages: com.banking.account_service.messaging.events
+              packages: com.banking.fraudDetectionService.messaging.events
 
 
     producer:
@@ -30,8 +30,8 @@ spring:
 
 
 fraud:
-  max-transactions-per-minute:5
-  max-balance-percentage:0.90
+  max-transactions-per-minute: 5
+  max-balance-percentage: 0.90
 
 
 
@@ -53,4 +53,4 @@ server:
 #Account Service URL for Feign Client
 account:
   service:
-    url:http://localhost:8081
+    url: http://localhost:8081

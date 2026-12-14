@@ -11,12 +11,10 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
+@Table(name = "transactions")
 @Data
 @AllArgsConstructor
-@NoArgsConstructor
-@RequiredArgsConstructor
 @Builder
-@Table(name = "transactions")
 public class Transaction {
 
     @Id

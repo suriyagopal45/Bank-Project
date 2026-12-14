@@ -4,7 +4,9 @@ import com.banking.account_service.dto.requestDTO.CreateAccountRequest;
 import com.banking.account_service.dto.responseDTO.AccountResponse;
 import com.banking.account_service.entity.Account;
 import com.banking.account_service.enums.AccountStatus;
+import org.springframework.stereotype.Component;
 
+@Component
 public class AccountMapper {
 
 
